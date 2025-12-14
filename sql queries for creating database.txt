@@ -1,0 +1,56 @@
+CREATE TABLE Users (
+    UserLogin  VARCHAR(50),
+    UserName   VARCHAR(50) NOT NULL,
+    Passcode   VARCHAR(50) NOT NULL,
+
+    CONSTRAINT PK_Users PRIMARY KEY (UserLogin)
+);
+
+CREATE TABLE Quizzes (
+    QuizID    INT IDENTITY(1,1),
+    QuizName  VARCHAR(50) NOT NULL,
+    MadeBy    VARCHAR(50) NOT NULL,
+    Category  VARCHAR(50) NULL,
+
+    CONSTRAINT PK_Quizzes PRIMARY KEY (QuizID),
+    CONSTRAINT FK_Quizzes_Users
+        FOREIGN KEY (MadeBy) REFERENCES Users(UserLogin)
+);
+
+
+CREATE TABLE Questions (
+    QuizID        INT NOT NULL,
+    QuestionID    INT NOT NULL,
+    QuestionType  VARCHAR(50) NOT NULL,
+    QuestionText  VARCHAR(5000) NOT NULL,
+    Answer        VARCHAR(500) NOT NULL,
+
+    CONSTRAINT PK_Questions PRIMARY KEY (QuizID, QuestionID),
+    CONSTRAINT FK_Questions_Quizzes
+        FOREIGN KEY (QuizID) REFERENCES Quizzes(QuizID)
+);
+
+
+CREATE TABLE CompletedQuestions (
+    QuizID      INT NOT NULL,
+    QuestionID  INT NOT NULL,
+    UserLogin   VARCHAR(50) NOT NULL,
+    UserAnswer  VARCHAR(500) NULL,
+
+    CONSTRAINT PK_CompletedQuestions
+        PRIMARY KEY (QuizID, QuestionID, UserLogin),
+
+    CONSTRAINT FK_CompletedQuestions_Quizzes
+        FOREIGN KEY (QuizID) REFERENCES Quizzes(QuizID),
+
+    CONSTRAINT FK_CompletedQuestions_Questions
+        FOREIGN KEY (QuizID, QuestionID) REFERENCES Questions(QuizID, QuestionID),
+
+    CONSTRAINT FK_CompletedQuestions_Users
+        FOREIGN KEY (UserLogin) REFERENCES Users(UserLogin)
+);
+
+select * from Quizzes;
+select * from Questions;
+select * from CompletedQuestions;
+select * from Users;
